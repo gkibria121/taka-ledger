@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Cash Flow Forecast</title>
+<meta name="claude:search" content="A personal cash flow forecast in Bangladeshi taka. Add expected inflows and outflows with a date and description, and see a statement-style schedule with projected running balance, total inflows, total outflows and net position. Data stays in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#111827;--mute:#6b7280;--line:#d1d5db;--soft:#f3f4f6;--navy:#1f3a5f;--in:#14653f;--out:#a32a22;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:#fff;color:var(--ink);font:15px/1.5 "Helvetica Neue",Arial,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 56px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:3px solid var(--navy);padding-bottom:12px}
+h1{font-size:1.6rem;margin:0;color:var(--navy);letter-spacing:-.01em}
+header p{margin:2px 0 0;color:var(--mute);font-size:.85rem}
+.period{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--mute)}
+input{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+.period input{width:auto}
+select{font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
+.st.sm{min-width:0}
+h2{font-size:.95rem;margin:26px 0 8px;color:var(--navy);font-weight:700}
+.sum{width:100%;border-collapse:collapse;border:1px solid var(--line)}
+.sum td{padding:9px 12px;border-bottom:1px solid var(--line)}
+.sum tr:last-child td{border-bottom:0;background:var(--soft);font-weight:700}
+.sum td:last-child,td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.in{color:var(--in)}.out{color:var(--out)}
+form{display:grid;grid-template-columns:150px 1fr 150px;gap:10px;align-items:start;border:1px solid var(--line);padding:14px;border-radius:4px}
+label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--mute)}
+.span2{grid-column:span 2}.full{grid-column:1/-1}
+.seg{display:flex;gap:0}
+.seg button{flex:1;font:inherit;padding:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.add{font:inherit;font-weight:600;padding:10px 16px;border:0;border-radius:4px;background:var(--navy);color:#fff;cursor:pointer;justify-self:start}
+#msg{color:var(--out);font-size:.85rem;margin:0;align-self:center}
+.wrap{overflow-x:auto;border:1px solid var(--line)}
+table.st{width:100%;border-collapse:collapse;min-width:560px}
+.st th{background:var(--navy);color:#fff;text-align:left;font-weight:600;font-size:.8rem;padding:9px 12px}
+.st th.n{text-align:right;width:130px}
+.st td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.st tbody tr:nth-child(even){background:#fafafa}
+.st tfoot td{background:var(--soft);font-weight:700;border-bottom:0}
+.st .op td{color:var(--mute);font-style:italic}
+.del,.ed{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 4px;font:inherit}
+.ed{color:var(--navy);text-decoration:underline;margin-right:6px}
+.act{white-space:nowrap}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.ex{position:relative;margin-bottom:8px}
+.ex[hidden]{display:none}
+.ex button{font:inherit;font-size:.82rem;padding:6px 12px;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:4px;cursor:pointer}
+.ex button:hover{background:var(--soft)}
+.menu{position:absolute;right:0;top:100%;margin-top:4px;background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);min-width:170px;z-index:5;display:flex;flex-direction:column}
+.menu[hidden]{display:none}
+.ex .menu button{border:0;border-radius:0;text-align:left;padding:10px 14px;width:100%;color:var(--ink)}
+.xd{display:flex;gap:4px;margin-top:6px}
+.rm{border:0;background:none;color:var(--mute);cursor:pointer;font:inherit;padding:0 4px}
+.lnk{border:0;background:none;color:var(--navy);text-decoration:underline;cursor:pointer;font:inherit;font-size:.8rem;padding:6px 0 0}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+@media (max-width:560px){form{grid-template-columns:1fr}.span2{grid-column:auto}}
+@media print{form,.fm,.del,.ed,.ex,.period input{display:none}.st th{background:#fff!important;color:#000;border-bottom:2px solid #000}.wrap{overflow:visible}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Cash Flow Forecast</h1><p>All amounts in Bangladeshi taka (BDT)</p></div>
+  <label class="period" style="flex-direction:row">Period <input type="month" id="month" aria-label="Filter by month"></label>
+</header>
+
+<h2>Forecast summary</h2>
+<table class="sum"><tbody>
+  <tr><td>Total projected cash movement</td><td id="ttot">৳0</td></tr>
+  <tr><td>Expected inflows</td><td class="in" id="tin">৳0</td></tr>
+  <tr><td>Expected outflows</td><td class="out" id="tout">৳0</td></tr>
+  <tr><td>Projected net position</td><td id="tbal">৳0</td></tr>
+</tbody></table>
+
+<h2>Summary by description</h2>
+<div class="wrap" id="bydesc"></div>
+
+<h2 class="fm" id="fh">New forecast entry</h2>
+<form id="f" autocomplete="off">
+  <div><label>Expected date<input type="date" id="date" required></label><div id="more"></div><button type="button" class="lnk" id="ad">+ Add another date</button></div>
+  <div><label>Description<select id="dsel"></select></label><input type="text" id="title" maxlength="120" placeholder="Type the new description" style="margin-top:6px" hidden></div>
+  <label>Amount (BDT)<input type="number" id="amount" min="0" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+  <div class="seg span2" role="group" aria-label="Entry type"><button type="button" id="bc" aria-pressed="true">Inflow (incoming)</button><button type="button" id="bd" aria-pressed="false">Outflow (outgoing)</button></div>
+  <button class="add" type="submit" id="sb">Add entry</button>
+  <button class="add" type="button" id="cx" hidden style="background:#fff;color:var(--navy);border:1px solid var(--navy)">Cancel</button>
+  <p id="msg" class="full" role="alert"></p>
+</form>
+
+<div class="hd"><h2>Forecast schedule</h2><div class="ex" id="ex" hidden><button type="button" id="exb" aria-haspopup="true" aria-expanded="false">Export ▾</button><div class="menu" id="menu" hidden><button type="button" data-f="xlsx">Excel (.xlsx)</button><button type="button" data-f="pdf">PDF document</button><button type="button" data-f="csv">CSV file</button></div></div></div>
+<div class="wrap" id="list"></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function(){
+  var KEY="taka-ledger-v1", items=[], type="c", editId=null, view=null;
+  var $=function(i){return document.getElementById(i)};
+  try{var s=localStorage.getItem(KEY); if(s) items=JSON.parse(s)||[];}catch(e){items=[];}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(items));}catch(e){}}
+  function num(n){return n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function fmt(n){return (n<0?"−":"")+"৳"+num(Math.abs(n));}
+  function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  $("date").value=today();
+  function setType(t){type=t;$("bc").setAttribute("aria-pressed",t==="c");$("bd").setAttribute("aria-pressed",t==="d");}
+  $("bc").onclick=function(){setType("c")};$("bd").onclick=function(){setType("d")};
+  function fmtDate(d){var p=d.split("-"),M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return p[2]+" "+M[parseInt(p[1],10)-1]+" "+p[0];}
+  function esc(t){var d=document.createElement("div");d.textContent=t;return d.innerHTML;}
+  function sgn(x){return x.type==="c"?x.amount:-x.amount;}
+  function render(){
+    var m=$("month").value;
+    var all=items.slice().sort(function(a,b){return a.date.localeCompare(b.date)||a.id-b.id});
+    var open=0;
+    if(m){all.forEach(function(x){if(x.date.slice(0,7)<m)open+=sgn(x);});}
+    var shown=all.filter(function(x){return !m||x.date.slice(0,7)===m});
+    var tin=0,tout=0;
+    shown.forEach(function(x){if(x.type==="c")tin+=x.amount;else tout+=x.amount;});
+    var rem=open+tin-tout;view={rows:shown,open:open,tin:tin,tout:tout,rem:rem,m:m};
+    var g={};shown.forEach(function(x){var k=x.title;g[k]=g[k]||{i:0,o:0};if(x.type==="c")g[k].i+=x.amount;else g[k].o+=x.amount;});
+    var ks=Object.keys(g).sort(function(a,b){return (g[b].i+g[b].o)-(g[a].i+g[a].o)});
+    $("bydesc").innerHTML=ks.length?'<table class="st sm"><thead><tr><th>Description</th><th class="n">Inflow</th><th class="n">Outflow</th><th class="n">Net</th></tr></thead><tbody>'+ks.map(function(k){var v=g[k],n=v.i-v.o;return '<tr><td>'+esc(k)+'</td><td class="n in">'+(v.i?num(v.i):"")+'</td><td class="n out">'+(v.o?num(v.o):"")+'</td><td class="n'+(n<0?' out':'')+'">'+(n<0?"−":"")+num(Math.abs(n))+'</td></tr>';}).join("")+'</tbody><tfoot><tr><td>Total</td><td class="n in">'+num(tin)+'</td><td class="n out">'+num(tout)+'</td><td class="n">'+(tin<tout?"−":"")+num(Math.abs(tin-tout))+'</td></tr></tfoot></table>':'<div class="empty">No entries for this period.</div>';
+    $("ttot").textContent=fmt(tin+tout);$("tin").textContent=fmt(tin);$("tout").textContent=fmt(tout);
+    $("tbal").textContent=fmt(rem);$("tbal").className=rem<0?"out":"";
+    if(!shown.length){$("list").innerHTML='<div class="empty">No forecast entries for this period. Add an expected inflow or outflow above.</div>';return;}
+    var run=open,h='<table class="st"><thead><tr><th>Expected date</th><th>Description</th><th class="n">Inflow</th><th class="n">Outflow</th><th class="n">Projected balance</th><th></th></tr></thead><tbody>';
+    if(m)h+='<tr class="op"><td></td><td>Balance brought forward</td><td></td><td></td><td class="n">'+fmt(open)+'</td><td></td></tr>';
+    shown.forEach(function(x){
+      run+=sgn(x);
+      h+='<tr><td>'+fmtDate(x.date)+'</td><td>'+esc(x.title)+'</td><td class="n in">'+(x.type==="c"?num(x.amount):"")+'</td><td class="n out">'+(x.type==="d"?num(x.amount):"")+'</td><td class="n">'+fmt(run)+'</td><td class="act"><button class="ed" data-id="'+x.id+'" aria-label="Edit entry">Edit</button><button class="del" data-id="'+x.id+'" aria-label="Delete entry">✕</button></td></tr>';
+    });
+    h+='</tbody><tfoot><tr><td></td><td>Total</td><td class="n in">'+num(tin)+'</td><td class="n out">'+num(tout)+'</td><td class="n">'+fmt(rem)+'</td><td></td></tr></tfoot></table>';
+    $("list").innerHTML=h;
+  }
+  $("f").onsubmit=function(e){
+    e.preventDefault();
+    var a=parseFloat($("amount").value),t=getDesc();
+    if(!t||!(a>0)){$("msg").textContent="Choose a description and enter an expected amount above zero.";return;}
+    $("msg").textContent="";
+    if(editId){items.forEach(function(x){if(x.id===editId){x.date=$("date").value;x.type=type;x.title=t;x.amount=a;}});}
+    else{var ds=[$("date").value];document.querySelectorAll(".xdate").forEach(function(i){if(i.value&&ds.indexOf(i.value)<0)ds.push(i.value);});ds.forEach(function(d,k){items.push({id:Date.now()+k,date:d,type:type,title:t,amount:a});});}
+    addDesc(t);save();endEdit();$("dsel").focus();render();
+  };
+  function endEdit(){editId=null;fillSel("");$("title").value="";$("title").hidden=true;$("amount").value="";$("date").value=today();setType("c");$("sb").textContent="Add entry";$("cx").hidden=true;$("fh").textContent="New forecast entry";$("msg").textContent="";$("more").innerHTML="";$("ad").hidden=false;}
+  $("cx").onclick=endEdit;
+  $("ad").onclick=function(){var d=document.createElement("div");d.className="xd";d.innerHTML='<input type="date" class="xdate" aria-label="Additional expected date"><button type="button" class="rm" aria-label="Remove date">✕</button>';$("more").appendChild(d);d.firstChild.focus();};
+  $("more").onclick=function(e){var r=e.target.closest(".rm");if(r)r.parentNode.remove();};
+  $("list").onclick=function(e){
+    var ed=e.target.closest(".ed");
+    if(ed){var x=items.filter(function(i){return String(i.id)===ed.dataset.id})[0];if(!x)return;editId=x.id;$("date").value=x.date;fillSel(x.title);$("title").hidden=true;$("amount").value=x.amount;setType(x.type);$("sb").textContent="Save changes";$("cx").hidden=false;$("more").innerHTML="";$("ad").hidden=true;$("fh").textContent="Edit forecast entry";$("f").scrollIntoView();$("dsel").focus();return;}
+    var b=e.target.closest(".del");if(!b)return;
+    if(b.dataset.armed){items=items.filter(function(x){return String(x.id)!==b.dataset.id});if(String(editId)===b.dataset.id)endEdit();save();render();}
+    else{b.dataset.armed="1";b.textContent="Delete?";b.style.color="var(--out)";setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent="✕";b.style.color="";}},3000);}
+  };
+  var dl=null,H=["Expected date","Description","Inflow (BDT)","Outflow (BDT)","Projected balance (BDT)"];
+  try{if(window.claude&&claude.use){claude.use("downloads").then(function(d){if(d){dl=d;$("ex").hidden=false;}}).catch(function(){});}}catch(err){}
+  function rowsOut(){var v=view,run=v.open,r=[];if(v.m)r.push(["","Balance brought forward","","",v.open]);v.rows.forEach(function(x){run+=sgn(x);r.push([fmtDate(x.date),x.title,x.type==="c"?x.amount:"",x.type==="d"?x.amount:"",run]);});r.push(["","Total",v.tin,v.tout,v.rem]);return r;}
+  function ptitle(){var m=view.m;return "Cash Flow Forecast"+(m?" - "+new Date(m+"-01").toLocaleString("en-GB",{month:"short",year:"numeric",timeZone:"UTC"}):"");}
+  var DK="taka-ledger-desc-v1",descs=[];
+  try{descs=JSON.parse(localStorage.getItem(DK))||[];}catch(e){descs=[];}
+  function allDescs(){var s=descs.slice();items.forEach(function(x){if(s.indexOf(x.title)<0)s.push(x.title);});return s.sort(function(a,b){return a.localeCompare(b)});}
+  function fillSel(v){var s=$("dsel");s.innerHTML="";[["","Select description"]].concat(allDescs().map(function(d){return [d,d]})).concat([["__new","+ Add new description…"]]).forEach(function(p){var o=document.createElement("option");o.value=p[0];o.textContent=p[1];s.appendChild(o);});s.value=v||"";}
+  function getDesc(){return $("dsel").value==="__new"?$("title").value.trim():$("dsel").value;}
+  function addDesc(t){if(!t)return;var l=allDescs().map(function(d){return d.toLowerCase()});if(l.indexOf(t.toLowerCase())<0){descs.push(t);try{localStorage.setItem(DK,JSON.stringify(descs));}catch(e){}}}
+  $("dsel").onchange=function(){var n=this.value==="__new";$("title").hidden=!n;if(n)$("title").focus();};
+  function closeMenu(){$("menu").hidden=true;$("exb").setAttribute("aria-expanded","false");}
+  document.addEventListener("click",function(e){if(!$("ex").contains(e.target))closeMenu();});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeMenu();});
+  $("ex").onclick=function(e){
+    var b=e.target.closest("button");if(!b)return;
+    if(b.id==="exb"){var o=$("menu").hidden;$("menu").hidden=!o;b.setAttribute("aria-expanded",String(o));return;}
+    closeMenu();if(!b.dataset.f||!dl||!view||!view.rows.length)return;
+    try{
+      var f=b.dataset.f,r=rowsOut(),name="cash-flow-forecast"+(view.m?"-"+view.m:""),p;
+      if(f==="csv"){var q=function(c){c=String(c);return c.search(/[",\n]/)>=0?'"'+c.replace(/"/g,'""')+'"':c;};p=dl.save({filename:name+".csv",data:"\ufeff"+[H].concat(r).map(function(a){return a.map(q).join(",")}).join("\r\n")});}
+      else if(f==="xlsx"){var ws=XLSX.utils.aoa_to_sheet([[ptitle()],[],H].concat(r));ws["!cols"]=[{wch:14},{wch:34},{wch:16},{wch:16},{wch:24}];var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Forecast");p=dl.save({filename:name+".xlsx",data:XLSX.write(wb,{bookType:"xlsx",type:"array"})});}
+      else{var doc=new window.jspdf.jsPDF();doc.setFontSize(16);doc.text(ptitle(),14,18);doc.autoTable({startY:24,head:[H],body:r.map(function(a){return a.map(function(c,i){return i>=2&&c!==""?num(c):c;});}),headStyles:{fillColor:[31,58,95]},columnStyles:{2:{halign:"right"},3:{halign:"right"},4:{halign:"right"}},styles:{fontSize:9}});p=dl.save({filename:name+".pdf",data:doc.output("arraybuffer")});}
+      Promise.resolve(p).catch(function(){});
+    }catch(err){}
+  };
+  $("month").onchange=render;
+  fillSel("");
+  render();
+})();
+</script>
+</body>
+</html>
