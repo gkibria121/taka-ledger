@@ -29,7 +29,7 @@ export function SummaryCards({ view, isLoading }: SummaryCardsProps) {
       label: "Projected net position",
       value: formatCurrency(view.netPosition),
       tone: view.netPosition < 0 ? "text-red-700" : "text-brand-800",
-      hint: view.month
+      hint: view.hasOpeningBalance
         ? `Includes opening balance ${formatCurrency(view.openingBalance)}`
         : undefined,
     },

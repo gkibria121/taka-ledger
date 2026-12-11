@@ -1,41 +1,35 @@
-import { readJSON, STORAGE_KEYS, writeJSON } from "./storage";
+async function parseResponse<T>(response: Response): Promise<T> {
+  const payload = (await response.json().catch(() => null)) as
+    | (T & { error?: string })
+    | { error?: string }
+    | null;
 
-function readDescriptions(): string[] {
-  const raw = readJSON<unknown>(STORAGE_KEYS.descriptions, []);
-  if (!Array.isArray(raw)) return [];
-
-  const seen = new Set<string>();
-  const descriptions: string[] = [];
-
-  for (const value of raw) {
-    if (typeof value !== "string") continue;
-    const clean = value.trim();
-    if (!clean || seen.has(clean.toLowerCase())) continue;
-    seen.add(clean.toLowerCase());
-    descriptions.push(clean);
+  if (!response.ok) {
+    const message =
+      payload && typeof payload === "object" && "error" in payload && payload.error
+        ? payload.error
+        : `Request failed with status ${response.status}.`;
+    throw new Error(message);
   }
 
-  return descriptions;
+  return payload as T;
 }
 
 export const descriptionsService = {
   async list(): Promise<string[]> {
-    return readDescriptions();
+    const response = await fetch("/api/descriptions", { cache: "no-store" });
+    const data = await parseResponse<{ descriptions: string[] }>(response);
+    return data.descriptions;
   },
 
-  /** Add a description once (case-insensitive) so suggestions survive deletions. */
-  async add(title: string): Promise<string[]> {
+  async add(title: string): Promise<string> {
     const clean = title.trim();
-    const descriptions = readDescriptions();
-    if (!clean) return descriptions;
-
-    const exists = descriptions.some(
-      (description) => description.toLowerCase() === clean.toLowerCase(),
-    );
-    if (exists) return descriptions;
-
-    const next = [...descriptions, clean];
-    writeJSON(STORAGE_KEYS.descriptions, next);
-    return next;
+    const response = await fetch("/api/descriptions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: clean }),
+    });
+    const data = await parseResponse<{ title: string }>(response);
+    return data.title;
   },
 };

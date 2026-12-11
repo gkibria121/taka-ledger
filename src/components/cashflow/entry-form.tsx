@@ -129,8 +129,12 @@ export function EntryForm({
         resetForm();
         onFinished();
       },
-      onError: () => {
-        setError("Could not save this entry. Please try again.");
+      onError: (mutationError) => {
+        setError(
+          mutationError instanceof Error
+            ? mutationError.message
+            : "Could not save this entry. Please try again.",
+        );
       },
     });
   }
@@ -164,6 +168,7 @@ export function EntryForm({
       </div>
 
       <form
+        aria-labelledby="entry-form-heading"
         onSubmit={handleSubmit}
         autoComplete="off"
         className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12"
@@ -172,6 +177,7 @@ export function EntryForm({
           <Field label="Expected date" htmlFor="entry-date">
             <Input
               id="entry-date"
+              name="date"
               type="date"
               required
               value={dateTouched ? date : isClient ? todayISO() : ""}
@@ -187,6 +193,7 @@ export function EntryForm({
               {extraDates.map((extraDate, index) => (
                 <div key={index} className="flex items-center gap-2">
                   <Input
+                    name={`extraDate_${index + 1}`}
                     type="date"
                     aria-label={`Additional expected date ${index + 1}`}
                     value={extraDate}
@@ -229,6 +236,7 @@ export function EntryForm({
           <Field label="Description" htmlFor="entry-description">
             <Select
               id="entry-description"
+              name="description"
               value={descriptionChoice}
               onChange={(event) =>
                 setDescriptionChoice(event.target.value)
@@ -248,6 +256,7 @@ export function EntryForm({
 
           {descriptionChoice === NEW_DESCRIPTION ? (
             <Input
+              name="newDescription"
               className="mt-2"
               aria-label="New description"
               maxLength={120}
@@ -262,6 +271,7 @@ export function EntryForm({
           <Field label="Amount (BDT)" htmlFor="entry-amount">
             <Input
               id="entry-amount"
+              name="amount"
               type="number"
               min="0"
               step="0.01"

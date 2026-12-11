@@ -71,7 +71,19 @@ export function ForecastSchedule({
   }
 
   return (
-    <Table minWidth="min-w-[760px]">
+    <div className="space-y-3">
+      {deleteEntry.isError ? (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
+        >
+          {deleteEntry.error instanceof Error
+            ? deleteEntry.error.message
+            : "Could not delete this entry. Please try again."}
+        </p>
+      ) : null}
+
+      <Table minWidth="min-w-[760px]">
       <THead>
         <TR>
           <TH>Expected date</TH>
@@ -85,7 +97,7 @@ export function ForecastSchedule({
         </TR>
       </THead>
       <TBody>
-        {view.month ? (
+        {view.hasOpeningBalance ? (
           <TR className="text-slate-500">
             <TD />
             <TD className="italic">Balance brought forward</TD>
@@ -163,5 +175,6 @@ export function ForecastSchedule({
         </TR>
       </TFoot>
     </Table>
+    </div>
   );
 }

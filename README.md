@@ -1,23 +1,57 @@
 # Taka Ledger — Cash Flow Forecast
 
 A personal cash-flow forecast in Bangladeshi taka (BDT). Add expected inflows
-and outflows, then follow a statement-style schedule with a projected running
-balance. Data stays in the browser.
+and outflows, filter by **From date** and **To date**, and follow a
+statement-style schedule with a projected running balance persisted in
+**Supabase PostgreSQL** via **Prisma**.
 
 This is a layered rewrite of the original single-file `index.html` using
-Next.js, React Query, and Tailwind CSS. The original file is preserved at
-[`legacy/index.html`](legacy/index.html) for reference.
+Next.js, React Query, Prisma, Supabase, and Tailwind CSS. The original file is
+preserved at [`legacy/index.html`](legacy/index.html) for reference.
 
 ## Tech stack
 
-| Concern      | Choice                                  |
-| ------------ | --------------------------------------- |
-| Framework    | Next.js 16 (App Router, Turbopack)      |
-| UI runtime   | React 19                                |
-| Server state | TanStack React Query 5                  |
-| Styling      | Tailwind CSS 4                          |
-| Language     | TypeScript 5 (strict)                   |
-| Exports      | SheetJS (`xlsx`), jsPDF + AutoTable     |
+| Concern      | Choice                                            |
+| ------------ | ------------------------------------------------- |
+| Framework    | Next.js 16 (App Router, Turbopack)                |
+| UI runtime   | React 19                                          |
+| Database     | Supabase PostgreSQL                               |
+| ORM          | Prisma 7 (`@prisma/adapter-pg` + `pg`)            |
+| Supabase SDK | `@supabase/supabase-js` + `@supabase/ssr`         |
+| Server state | TanStack React Query 5                            |
+| Styling      | Tailwind CSS 4                                    |
+| Language     | TypeScript 5 (strict)                             |
+| Exports      | SheetJS (`xlsx`), jsPDF + AutoTable               |
+
+## Environment setup
+
+Copy `.env.example` to `.env` and fill in your Supabase project values:
+
+```env
+# Project Settings -> API Keys
+NEXT_PUBLIC_SUPABASE_URL="https://<your-project-ref>.supabase.co"
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
+
+# Connect -> Connection String
+# Transaction pooler (port 6543) used by Prisma Client at runtime
+DATABASE_URL="postgresql://postgres.<your-project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true"
+# Direct connection (port 5432) used by Prisma CLI migrations
+DIRECT_URL="postgresql://postgres:<password>@db.<your-project-ref>.supabase.co:5432/postgres"
+```
+
+## Database setup
+
+Apply the initial migration (creates `forecast_entries` and `descriptions` with
+`numeric(14, 2)` money columns, `date` columns, composite date-range index, and
+RLS locking down direct public Data API access):
+
+```bash
+npm run db:generate   # generate Prisma Client into src/generated/prisma
+npm run db:deploy     # apply prisma/migrations to Supabase via DIRECT_URL
+```
+
+Alternatively, you can run `prisma/migrations/20261211000000_init/migration.sql`
+directly in the Supabase Dashboard SQL Editor.
 
 ## Getting started
 
@@ -32,109 +66,53 @@ npm run typecheck
 
 ## Architecture
 
-The app is split into clear layers, with each layer only depending on the one
-below it:
-
 ```
+prisma/
+├── schema.prisma                   # PostgreSQL models & indexes
+└── migrations/
+    └── 20261211000000_init/
+        └── migration.sql           # Tables, constraints, index, RLS lockdown
+prisma.config.ts                    # Prisma 7 CLI config (uses DIRECT_URL)
+
 src/
-├── app/                 # Next.js App Router entry points
-│   ├── layout.tsx       # root layout + metadata
-│   ├── page.tsx         # renders the feature shell
-│   ├── providers.tsx    # React Query provider
-│   ├── globals.css      # Tailwind import + brand theme
-│   └── icon.svg
+├── app/
+│   ├── api/
+│   │   ├── entries/
+│   │   │   ├── route.ts            # GET (with ?from=&to= + opening balance), POST
+│   │   │   └── [id]/route.ts       # PATCH, DELETE
+│   │   └── descriptions/
+│   │       └── route.ts            # GET, POST
+│   ├── layout.tsx
+│   ├── page.tsx
+│   ├── providers.tsx
+│   └── globals.css
 │
 ├── components/
-│   ├── ui/              # generic, reusable primitives
-│   │   ├── button.tsx
-│   │   ├── card.tsx
-│   │   ├── field.tsx
-│   │   ├── icons.tsx
-│   │   ├── input.tsx
-│   │   ├── section.tsx
-│   │   ├── select.tsx
-│   │   └── table.tsx
-│   └── cashflow/        # feature UI composed from primitives
-│       ├── cash-flow-app.tsx
-│       ├── app-header.tsx
-│       ├── summary-cards.tsx
-│       ├── summary-by-description.tsx
-│       ├── entry-form.tsx
-│       ├── forecast-schedule.tsx
-│       └── export-menu.tsx
+│   ├── ui/                         # reusable UI primitives
+│   └── cashflow/                   # AppHeader (From/To date filter), Summary, Form, Schedule, Export
 │
-├── hooks/               # React Query + derived state
-│   ├── use-entries.ts   # list, save, delete mutations
-│   ├── use-descriptions.ts
-│   ├── use-forecast.ts  # entries -> forecast view model
-│   ├── use-export.ts
-│   └── use-storage-sync.ts
-│
-├── services/            # side effects / persistence / file exports
-│   ├── storage.ts       # SSR-safe localStorage adapter
-│   ├── entries.service.ts
-│   ├── descriptions.service.ts
-│   └── export.service.ts
-│
-├── lib/                 # pure utilities
-│   ├── calculations.ts  # running balance, totals, grouping
-│   ├── date.ts
-│   ├── format.ts
-│   ├── query-client.ts
-│   ├── query-keys.ts
-│   └── cn.ts
-│
-└── types/               # shared TypeScript models
+├── hooks/                          # React Query hooks & forecast view derivation
+├── services/                       # HTTP client services & file exports (CSV/XLSX/PDF)
+├── lib/
+│   ├── prisma.ts                   # Singleton Prisma 7 + @prisma/adapter-pg pool
+│   ├── supabase/                   # @supabase/ssr browser & server client helpers
+│   ├── calculations.ts             # Running balance, date-range filtering, grouping
+│   ├── validation.ts               # Server-side input validation & error mapping
+│   ├── date.ts                     # Calendar-date helpers (YYYY-MM-DD <-> UTC Date)
+│   └── format.ts                   # BDT currency & number formatting
+└── types/
     └── index.ts
 ```
-
-### Data flow
-
-```
-UI component
-  └─ hook (useForecast / useSaveEntry / useExport)
-       └─ service (localStorage or export file)
-            └─ lib (pure calculations & formatting)
-```
-
-- **Services** are the only place that touch `localStorage` or browser file
-  APIs. They return promises so they can later be swapped for an HTTP client.
-- **Hooks** own React Query caching, invalidation, and derived view models.
-  Mutations invalidate the relevant query keys after writing.
-- **UI components** are presentational and receive data/handlers as props.
-- **`lib/calculations.ts`** is a pure function so the statement math is easy to
-  test and reason about.
-
-## Persistence and compatibility
-
-Entries are stored under the existing keys so previously saved data continues
-to work:
-
-- `taka-ledger-v1` — entries
-- `taka-ledger-desc-v1` — reusable description suggestions
-
-`entries.service.ts` normalizes legacy records (`type: "c" | "d"`, numeric IDs,
-missing `createdAt`) into the current `ForecastEntry` shape on read. Open tabs
-stay in sync through the `storage` event (`use-storage-sync.ts`).
-
-Because data lives in `localStorage`, there is no server component or database.
-Queries run on the client only; `storage.ts` guards against rendering on the
-server.
 
 ## Features
 
 - Statement-style forecast schedule with projected running balance.
-- Opening balance ("balance brought forward") when filtering by month.
-- Forecast summary: movement, inflows, outflows, and net position.
+- **From date** and **To date** filtering (both optional, inclusive) with
+  opening balance ("Balance brought forward") calculated from entries strictly
+  before `From date`.
+- Forecast summary: total movement, inflows, outflows, and net position.
 - Summary grouped by description.
-- Create, edit, and two-step delete of entries.
-- Add multiple dates for the same entry at once.
-- Description suggestions retained across deletions.
-- Export to Excel (`.xlsx`), PDF, and CSV.
-
-## Notes
-
-- The project uses Tailwind CSS v4 (`@import "tailwindcss"` and `@theme` in
-  `globals.css`), so there is no `tailwind.config.js`.
-- Exports are loaded dynamically (`import("xlsx")`, `import("jspdf")`) so the
-  heavy libraries are only fetched when the user exports a file.
+- Create, edit, and two-step delete of entries persisted in Supabase PostgreSQL.
+- Add multiple dates for the same entry atomically in a single transaction.
+- Reusable description suggestions retained across deletions.
+- Export filtered schedule to Excel (`.xlsx`), PDF, and CSV.

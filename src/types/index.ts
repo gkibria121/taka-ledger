@@ -1,14 +1,29 @@
 export type EntryType = "inflow" | "outflow";
 
+export interface DateRangeFilter {
+  /** Inclusive start date: YYYY-MM-DD or empty string */
+  fromDate: string;
+  /** Inclusive end date: YYYY-MM-DD or empty string */
+  toDate: string;
+}
+
 export interface ForecastEntry {
   id: string;
-  /** ISO date string: YYYY-MM-DD */
+  /** ISO calendar date string: YYYY-MM-DD */
   date: string;
   type: EntryType;
   title: string;
   amount: number;
-  /** Insertion timestamp, used to keep schedule ordering stable. */
+  /** Insertion timestamp (ms), used to keep schedule ordering stable. */
   createdAt: number;
+}
+
+export interface EntriesListResponse {
+  entries: ForecastEntry[];
+  openingBalance: number;
+  hasAnyEntries: boolean;
+  fromDate: string | null;
+  toDate: string | null;
 }
 
 export interface CreateEntriesInput {
@@ -50,6 +65,8 @@ export interface ForecastView {
   totalMovement: number;
   netPosition: number;
   byDescription: DescriptionSummary[];
-  month: string | null;
+  fromDate: string | null;
+  toDate: string | null;
+  hasOpeningBalance: boolean;
   hasEntries: boolean;
 }

@@ -1,21 +1,27 @@
 "use client";
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { descriptionKeys, entryKeys } from "@/lib/query-keys";
-import { descriptionsService } from "@/services/descriptions.service";
 import { entriesService } from "@/services/entries.service";
-import type { SaveEntryVariables } from "@/types";
+import type { DateRangeFilter, SaveEntryVariables } from "@/types";
 
-export function useEntries() {
+export function useEntries(filter: DateRangeFilter, enabled = true) {
   return useQuery({
-    queryKey: entryKeys.all,
-    queryFn: () => entriesService.list(),
+    queryKey: entryKeys.list(filter),
+    queryFn: () => entriesService.list(filter),
+    enabled,
+    placeholderData: keepPreviousData,
   });
 }
 
 /**
- * Create or update an entry and make sure its description becomes a
- * reusable suggestion for future entries.
+ * Create or update an entry. The API route atomically upserts its description
+ * so suggestions survive future deletions.
  */
 export function useSaveEntry() {
   const queryClient = useQueryClient();
@@ -23,14 +29,9 @@ export function useSaveEntry() {
   return useMutation({
     mutationFn: async (variables: SaveEntryVariables) => {
       if (variables.mode === "update") {
-        const updated = await entriesService.update(variables);
-        await descriptionsService.add(variables.title);
-        return updated;
+        return entriesService.update(variables);
       }
-
-      const created = await entriesService.create(variables);
-      await descriptionsService.add(variables.title);
-      return created;
+      return entriesService.create(variables);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: entryKeys.all });
@@ -46,6 +47,7 @@ export function useDeleteEntry() {
     mutationFn: (id: string) => entriesService.remove(id),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: entryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: descriptionKeys.all });
     },
   });
 }

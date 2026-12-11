@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section";
 import { useDescriptionOptions } from "@/hooks/use-descriptions";
 import { useForecast } from "@/hooks/use-forecast";
-import { useStorageSync } from "@/hooks/use-storage-sync";
+import { formatDateRange } from "@/lib/date";
 import type { ForecastEntry } from "@/types";
 import { AppHeader } from "./app-header";
 import { EntryForm } from "./entry-form";
@@ -15,29 +15,50 @@ import { SummaryByDescription } from "./summary-by-description";
 import { SummaryCards } from "./summary-cards";
 
 export function CashFlowApp() {
-  const [month, setMonth] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
   const [editing, setEditing] = useState<ForecastEntry | null>(null);
 
-  const { view, isPending, isError, refetch } = useForecast(month);
+  const { view, isPending, isError, error, refetch, isRangeValid } =
+    useForecast({ fromDate, toDate });
   const { options: descriptions } = useDescriptionOptions();
 
-  useStorageSync();
+  const activeRangeLabel = isRangeValid
+    ? formatDateRange(view.fromDate, view.toDate)
+    : null;
+  const isLoading = isRangeValid && isPending;
 
   function handleDeleted(id: string) {
     setEditing((current) => (current?.id === id ? null : current));
   }
 
+  function handleClearDates() {
+    setFromDate("");
+    setToDate("");
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
-      <AppHeader month={month} onMonthChange={setMonth} />
+      <AppHeader
+        fromDate={fromDate}
+        toDate={toDate}
+        onFromDateChange={setFromDate}
+        onToDateChange={setToDate}
+        onClearDates={handleClearDates}
+      />
 
       {isError ? (
         <div
           role="alert"
-          className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
         >
-          <span>Could not read your saved entries.</span>
+          <span>
+            {error instanceof Error
+              ? error.message
+              : "Could not read your saved entries."}
+          </span>
           <Button
+            type="button"
             variant="secondary"
             size="sm"
             onClick={() => void refetch()}
@@ -49,8 +70,15 @@ export function CashFlowApp() {
 
       <div className="mt-8 space-y-8">
         <section aria-labelledby="summary-heading" className="space-y-3">
-          <SectionHeading id="summary-heading" title="Forecast summary" />
-          <SummaryCards view={view} isLoading={isPending} />
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <SectionHeading id="summary-heading" title="Forecast summary" />
+            {activeRangeLabel ? (
+              <span className="text-xs font-medium text-slate-500">
+                Showing: {activeRangeLabel}
+              </span>
+            ) : null}
+          </div>
+          <SummaryCards view={view} isLoading={isLoading} />
         </section>
 
         <section
@@ -65,7 +93,7 @@ export function CashFlowApp() {
             items={view.byDescription}
             totalInflow={view.totalInflow}
             totalOutflow={view.totalOutflow}
-            isLoading={isPending}
+            isLoading={isLoading}
           />
         </section>
 
@@ -86,7 +114,7 @@ export function CashFlowApp() {
           </div>
           <ForecastSchedule
             view={view}
-            isLoading={isPending}
+            isLoading={isLoading}
             onEdit={setEditing}
             onDeleted={handleDeleted}
           />
@@ -94,8 +122,8 @@ export function CashFlowApp() {
       </div>
 
       <footer className="mt-10 border-t border-slate-200 pt-4 text-xs text-slate-400">
-        Data stays in your browser. Amounts are projected, not actual bank
-        balances.
+        Stored in Supabase PostgreSQL via Prisma. Amounts are projected, not
+        actual bank balances.
       </footer>
     </main>
   );

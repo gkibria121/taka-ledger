@@ -6,7 +6,7 @@ import { Providers } from "./providers";
 export const metadata: Metadata = {
   title: "Cash Flow Forecast",
   description:
-    "A personal cash flow forecast in Bangladeshi taka. Add expected inflows and outflows, then follow a statement-style schedule with projected running balance. Data stays in your browser.",
+    "A personal cash flow forecast in Bangladeshi taka. Add expected inflows and outflows, filter by date range, and follow a statement-style schedule persisted in Supabase PostgreSQL via Prisma.",
 };
 
 export const viewport: Viewport = {

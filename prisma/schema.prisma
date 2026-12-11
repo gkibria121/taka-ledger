@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum EntryType {
+  inflow
+  outflow
+
+  @@map("entry_type")
+}
+
+model ForecastEntry {
+  id        BigInt    @id @default(autoincrement())
+  date      DateTime  @map("entry_date") @db.Date
+  type      EntryType
+  title     String    @db.Text
+  amount    Decimal   @db.Decimal(14, 2)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([date, createdAt, id], map: "forecast_entries_entry_date_created_at_id_idx")
+  @@map("forecast_entries")
+}
+
+model Description {
+  id              BigInt   @id @default(autoincrement())
+  title           String   @db.Text
+  normalizedTitle String   @unique(map: "descriptions_normalized_title_key") @map("normalized_title") @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("descriptions")
+}

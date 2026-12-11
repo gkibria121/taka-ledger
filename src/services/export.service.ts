@@ -1,4 +1,4 @@
-import { formatMonth, formatDate } from "@/lib/date";
+import { formatDate, formatDateRange } from "@/lib/date";
 import { formatNumber } from "@/lib/format";
 import type { ForecastView } from "@/types";
 
@@ -16,19 +16,31 @@ type Cell = string | number;
 type Row = Cell[];
 
 function documentTitle(view: ForecastView): string {
-  return view.month
-    ? `Cash Flow Forecast - ${formatMonth(view.month)}`
+  const rangeLabel = formatDateRange(view.fromDate, view.toDate);
+  return rangeLabel
+    ? `Cash Flow Forecast - ${rangeLabel}`
     : "Cash Flow Forecast";
 }
 
 function fileName(view: ForecastView, extension: string): string {
-  return `cash-flow-forecast${view.month ? `-${view.month}` : ""}.${extension}`;
+  let suffix = "";
+  if (view.fromDate && view.toDate) {
+    suffix =
+      view.fromDate === view.toDate
+        ? `-${view.fromDate}`
+        : `-${view.fromDate}-to-${view.toDate}`;
+  } else if (view.fromDate) {
+    suffix = `-from-${view.fromDate}`;
+  } else if (view.toDate) {
+    suffix = `-to-${view.toDate}`;
+  }
+  return `cash-flow-forecast${suffix}.${extension}`;
 }
 
 function buildRows(view: ForecastView): Row[] {
   const rows: Row[] = [];
 
-  if (view.month) {
+  if (view.hasOpeningBalance) {
     rows.push(["", "Balance brought forward", "", "", view.openingBalance]);
   }
 
@@ -113,9 +125,9 @@ async function exportPdf(view: ForecastView): Promise<void> {
   const { jsPDF } = await import("jspdf");
   const { default: autoTable } = await import("jspdf-autotable");
 
-  const document = new jsPDF();
-  document.setFontSize(16);
-  document.text(documentTitle(view), 14, 18);
+  const doc = new jsPDF();
+  doc.setFontSize(16);
+  doc.text(documentTitle(view), 14, 18);
 
   const body = buildRows(view).map((row) =>
     row.map((cell, index) =>
@@ -123,7 +135,7 @@ async function exportPdf(view: ForecastView): Promise<void> {
     ),
   );
 
-  autoTable(document, {
+  autoTable(doc, {
     startY: 24,
     head: [HEADERS],
     body,
@@ -137,7 +149,7 @@ async function exportPdf(view: ForecastView): Promise<void> {
   });
 
   download(
-    new Blob([document.output("arraybuffer")], { type: "application/pdf" }),
+    new Blob([doc.output("arraybuffer")], { type: "application/pdf" }),
     fileName(view, "pdf"),
   );
 }

@@ -1,16 +1,16 @@
 import { QueryClient } from "@tanstack/react-query";
 
 /**
- * The data source is local storage, so cached data never goes stale on its own.
- * Mutations and cross-tab storage events explicitly invalidate the cache.
+ * Entries and descriptions are persisted in Supabase PostgreSQL via Next.js
+ * API routes. Refetching on window focus keeps multiple open tabs fresh.
  */
 export function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        staleTime: Infinity,
+        staleTime: 30 * 1000,
         gcTime: 5 * 60 * 1000,
-        refetchOnWindowFocus: false,
+        refetchOnWindowFocus: true,
         retry: false,
       },
     },

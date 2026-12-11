@@ -4,7 +4,18 @@ import type {
   ForecastView,
   ScheduleRow,
 } from "@/types";
-import { monthOf } from "./date";
+
+export interface BuildForecastOptions {
+  fromDate?: string | null;
+  toDate?: string | null;
+  /**
+   * Optional precomputed opening balance (e.g. summed in PostgreSQL for entries
+   * strictly before `fromDate`). When omitted, computed from `entries`.
+   */
+  openingBalance?: number;
+  /** Whether any entries exist in the ledger outside the filtered window. */
+  hasAnyEntries?: boolean;
+}
 
 export function signedAmount(entry: ForecastEntry): number {
   return entry.type === "inflow" ? entry.amount : -entry.amount;
@@ -20,27 +31,54 @@ function sortEntries(entries: ForecastEntry[]): ForecastEntry[] {
 }
 
 /**
- * Turn raw entries into the statement-style view used by the UI:
- * opening balance, running balance rows, totals and per-description totals.
+ * Turn entries into the statement-style view used by the UI:
+ * opening balance (brought forward from before `fromDate`), running balance
+ * rows, totals, and per-description totals.
  */
 export function buildForecast(
   entries: ForecastEntry[],
-  month: string | null,
+  options: BuildForecastOptions = {},
 ): ForecastView {
-  const sorted = sortEntries(entries);
-  const selectedMonth = month || null;
+  const fromDate = options.fromDate || null;
+  const toDate = options.toDate || null;
+  const hasEntries = options.hasAnyEntries ?? entries.length > 0;
 
-  const openingBalance = selectedMonth
-    ? sorted.reduce(
-        (sum, entry) =>
-          monthOf(entry.date) < selectedMonth ? sum + signedAmount(entry) : sum,
-        0,
-      )
+  if (fromDate && toDate && fromDate > toDate) {
+    return {
+      rows: [],
+      openingBalance: 0,
+      totalInflow: 0,
+      totalOutflow: 0,
+      totalMovement: 0,
+      netPosition: 0,
+      byDescription: [],
+      fromDate,
+      toDate,
+      hasOpeningBalance: false,
+      hasEntries,
+    };
+  }
+
+  const sorted = sortEntries(entries);
+  const hasOpeningBalance = Boolean(fromDate);
+
+  const openingBalance = hasOpeningBalance
+    ? options.openingBalance !== undefined
+      ? options.openingBalance
+      : sorted.reduce(
+          (sum, entry) =>
+            fromDate && entry.date < fromDate
+              ? sum + signedAmount(entry)
+              : sum,
+          0,
+        )
     : 0;
 
-  const visible = selectedMonth
-    ? sorted.filter((entry) => monthOf(entry.date) === selectedMonth)
-    : sorted;
+  const visible = sorted.filter((entry) => {
+    if (fromDate && entry.date < fromDate) return false;
+    if (toDate && entry.date > toDate) return false;
+    return true;
+  });
 
   let balance = openingBalance;
   let totalInflow = 0;
@@ -88,7 +126,9 @@ export function buildForecast(
     totalMovement: totalInflow + totalOutflow,
     netPosition: openingBalance + totalInflow - totalOutflow,
     byDescription,
-    month: selectedMonth,
-    hasEntries: entries.length > 0,
+    fromDate,
+    toDate,
+    hasOpeningBalance,
+    hasEntries,
   };
 }
