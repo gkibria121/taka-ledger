@@ -223,7 +223,36 @@ export function handleApiError(error: unknown) {
       { status: 503 },
     );
   }
-  if (code === "P1001" || code === "P1002" || code === "ECONNREFUSED") {
+  if (
+    code === "ENOENT" ||
+    code === "ENOTFOUND" ||
+    code === "EAI_AGAIN" ||
+    code === "ENETUNREACH" ||
+    code === "EHOSTUNREACH"
+  ) {
+    return NextResponse.json(
+      {
+        error:
+          "Could not resolve the Supabase database host. Direct connections (db.<ref>.supabase.co) are IPv6-only — on IPv4 networks, use the Shared Pooler URL from Supabase Dashboard -> Connect (Transaction pooler on port 6543 for DATABASE_URL, Session pooler on port 5432 for DIRECT_URL).",
+      },
+      { status: 503 },
+    );
+  }
+  if (code === "P1000" || code === "28P01") {
+    return NextResponse.json(
+      {
+        error:
+          "Database authentication failed. Check the database password and username (postgres.<project-ref> for Supabase shared pooler URLs) in .env.",
+      },
+      { status: 503 },
+    );
+  }
+  if (
+    code === "P1001" ||
+    code === "P1002" ||
+    code === "ECONNREFUSED" ||
+    code === "ETIMEDOUT"
+  ) {
     return NextResponse.json(
       {
         error:

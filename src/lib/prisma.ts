@@ -14,6 +14,7 @@ export class DatabaseNotConfiguredError extends Error {
 interface PrismaGlobal {
   prismaPool?: Pool;
   prismaClient?: PrismaClient;
+  prismaConnectionString?: string;
 }
 
 const globalForPrisma = globalThis as unknown as PrismaGlobal;
@@ -34,25 +35,32 @@ export function isDatabaseConfigured(): boolean {
 }
 
 export function getPrisma(): PrismaClient {
-  if (globalForPrisma.prismaClient) {
+  const connectionString = resolveConnectionString();
+
+  if (
+    globalForPrisma.prismaClient &&
+    globalForPrisma.prismaConnectionString === connectionString
+  ) {
     return globalForPrisma.prismaClient;
   }
 
-  const connectionString = resolveConnectionString();
-  const pool =
-    globalForPrisma.prismaPool ??
-    new Pool({
-      connectionString,
-      max: 5,
-      idleTimeoutMillis: 20_000,
-      connectionTimeoutMillis: 10_000,
-    });
+  if (globalForPrisma.prismaPool) {
+    void globalForPrisma.prismaPool.end().catch(() => {});
+  }
+
+  const pool = new Pool({
+    connectionString,
+    max: 5,
+    idleTimeoutMillis: 20_000,
+    connectionTimeoutMillis: 10_000,
+  });
 
   const adapter = new PrismaPg(pool);
   const client = new PrismaClient({ adapter });
 
   globalForPrisma.prismaPool = pool;
   globalForPrisma.prismaClient = client;
+  globalForPrisma.prismaConnectionString = connectionString;
 
   return client;
 }

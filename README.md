@@ -32,11 +32,12 @@ Copy `.env.example` to `.env` and fill in your Supabase project values:
 NEXT_PUBLIC_SUPABASE_URL="https://<your-project-ref>.supabase.co"
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY="sb_publishable_..."
 
-# Connect -> Connection String
-# Transaction pooler (port 6543) used by Prisma Client at runtime
-DATABASE_URL="postgresql://postgres.<your-project-ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true"
-# Direct connection (port 5432) used by Prisma CLI migrations
-DIRECT_URL="postgresql://postgres:<password>@db.<your-project-ref>.supabase.co:5432/postgres"
+# Connect -> Connection String (copy exact host and username from Supabase Dashboard)
+# Transaction pooler (port 6543, IPv4) used by Prisma Client at runtime
+DATABASE_URL="postgresql://postgres.<your-project-ref>:<password>@aws-<index>-<region>.pooler.supabase.com:6543/postgres?pgbouncer=true"
+# Session pooler (port 5432, IPv4) used by Prisma CLI migrations on IPv4 networks
+# (Direct connection `db.<your-project-ref>.supabase.co:5432` is IPv6-only unless the IPv4 add-on is enabled)
+DIRECT_URL="postgresql://postgres.<your-project-ref>:<password>@aws-<index>-<region>.pooler.supabase.com:5432/postgres"
 ```
 
 ## Database setup
