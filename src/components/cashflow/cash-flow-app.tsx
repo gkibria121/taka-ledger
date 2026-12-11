@@ -11,6 +11,7 @@ import { AppHeader } from "./app-header";
 import { EntryForm } from "./entry-form";
 import { ExportMenu } from "./export-menu";
 import { ForecastSchedule } from "./forecast-schedule";
+import { ImportDialog } from "./import-dialog";
 import { SummaryByDescription } from "./summary-by-description";
 import { SummaryCards } from "./summary-cards";
 
@@ -18,6 +19,7 @@ export function CashFlowApp() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [editing, setEditing] = useState<ForecastEntry | null>(null);
+  const [importNotice, setImportNotice] = useState<string | null>(null);
 
   const { view, isPending, isError, error, refetch, isRangeValid } =
     useForecast({ fromDate, toDate });
@@ -46,6 +48,24 @@ export function CashFlowApp() {
         onToDateChange={setToDate}
         onClearDates={handleClearDates}
       />
+
+      {importNotice ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden"
+        >
+          <span>{importNotice}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setImportNotice(null)}
+          >
+            Dismiss
+          </Button>
+        </div>
+      ) : null}
 
       {isError ? (
         <div
@@ -110,7 +130,16 @@ export function CashFlowApp() {
               id="schedule-heading"
               title="Forecast schedule"
             />
-            <ExportMenu view={view} />
+            <div className="flex items-center gap-2">
+              <ImportDialog
+                onImported={({ count, fileName }) =>
+                  setImportNotice(
+                    `Imported ${count} ${count === 1 ? "entry" : "entries"} from ${fileName}.`,
+                  )
+                }
+              />
+              <ExportMenu view={view} />
+            </div>
           </div>
           <ForecastSchedule
             view={view}

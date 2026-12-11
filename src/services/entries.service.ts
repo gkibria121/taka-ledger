@@ -3,6 +3,7 @@ import type {
   DateRangeFilter,
   EntriesListResponse,
   ForecastEntry,
+  ImportEntryInput,
   UpdateEntryInput,
 } from "@/types";
 
@@ -78,5 +79,17 @@ export const entriesService = {
     });
 
     await parseResponse<{ deleted: boolean }>(response);
+  },
+
+  async importEntries(
+    entries: ImportEntryInput[],
+  ): Promise<{ importedCount: number }> {
+    const response = await fetch("/api/entries/import", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ entries }),
+    });
+
+    return parseResponse<{ importedCount: number }>(response);
   },
 };

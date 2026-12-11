@@ -41,6 +41,28 @@ export interface UpdateEntryInput {
   amount: number;
 }
 
+export interface ImportEntryInput {
+  date: string;
+  type: EntryType;
+  title: string;
+  amount: number;
+}
+
+export interface SkippedImportRow {
+  rowNumber: number;
+  reason: string;
+}
+
+export type ImportFormat = "csv" | "json" | "xlsx";
+
+export interface ParsedImportResult {
+  format: ImportFormat;
+  fileName: string;
+  entries: ImportEntryInput[];
+  skipped: SkippedImportRow[];
+  ignoredSummaryRows: number;
+}
+
 export type SaveEntryVariables =
   | ({ mode: "create" } & CreateEntriesInput)
   | ({ mode: "update" } & UpdateEntryInput);

@@ -117,3 +117,4 @@ src/
 - Add multiple dates for the same entry atomically in a single transaction.
 - Reusable description suggestions retained across deletions.
 - Export filtered schedule to Excel (`.xlsx`), PDF, and CSV.
+- Import entries in bulk from CSV, JSON, and Excel (`.xlsx`, `.xls`) files.

@@ -8,7 +8,11 @@ import {
 } from "@tanstack/react-query";
 import { descriptionKeys, entryKeys } from "@/lib/query-keys";
 import { entriesService } from "@/services/entries.service";
-import type { DateRangeFilter, SaveEntryVariables } from "@/types";
+import type {
+  DateRangeFilter,
+  ImportEntryInput,
+  SaveEntryVariables,
+} from "@/types";
 
 export function useEntries(filter: DateRangeFilter, enabled = true) {
   return useQuery({
@@ -45,6 +49,19 @@ export function useDeleteEntry() {
 
   return useMutation({
     mutationFn: (id: string) => entriesService.remove(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: entryKeys.all });
+      void queryClient.invalidateQueries({ queryKey: descriptionKeys.all });
+    },
+  });
+}
+
+export function useImportEntries() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (entries: ImportEntryInput[]) =>
+      entriesService.importEntries(entries),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: entryKeys.all });
       void queryClient.invalidateQueries({ queryKey: descriptionKeys.all });

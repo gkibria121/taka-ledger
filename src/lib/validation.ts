@@ -5,12 +5,14 @@ import type {
   CreateEntriesInput,
   EntryType,
   ForecastEntry,
+  ImportEntryInput,
   UpdateEntryInput,
 } from "@/types";
 
 const MAX_TITLE_LENGTH = 120;
 const MAX_AMOUNT = 999_999_999_999.99;
 const MAX_DATES_PER_REQUEST = 366;
+const MAX_IMPORT_ENTRIES = 2000;
 const POSITIVE_INT_PATTERN = /^[1-9]\d*$/;
 
 export interface SerializedEntryRecord {
@@ -195,6 +197,75 @@ export function validateDescriptionPayload(
     };
   }
   return { ok: true, data: { title } };
+}
+
+export function validateImportEntriesPayload(
+  body: unknown,
+): ValidationResult<{ entries: ImportEntryInput[] }> {
+  if (!body || typeof body !== "object") {
+    return { ok: false, error: "Invalid request payload." };
+  }
+
+  const rawEntries = (body as Record<string, unknown>).entries;
+  if (!Array.isArray(rawEntries) || rawEntries.length === 0) {
+    return { ok: false, error: "Provide at least one entry to import." };
+  }
+
+  if (rawEntries.length > MAX_IMPORT_ENTRIES) {
+    return {
+      ok: false,
+      error: `Cannot import more than ${MAX_IMPORT_ENTRIES} entries in a single request.`,
+    };
+  }
+
+  const entries: ImportEntryInput[] = [];
+  for (let i = 0; i < rawEntries.length; i += 1) {
+    const item = rawEntries[i];
+    if (!item || typeof item !== "object") {
+      return { ok: false, error: `Entry #${i + 1} is not a valid object.` };
+    }
+    const payload = item as Record<string, unknown>;
+
+    if (typeof payload.date !== "string" || !isValidISODate(payload.date)) {
+      return {
+        ok: false,
+        error: `Entry #${i + 1} has an invalid date (expected YYYY-MM-DD).`,
+      };
+    }
+
+    const title = parseTitle(payload.title);
+    if (!title) {
+      return {
+        ok: false,
+        error: `Entry #${i + 1} must have a description between 1 and ${MAX_TITLE_LENGTH} characters.`,
+      };
+    }
+
+    const type = parseEntryType(payload.type);
+    if (!type) {
+      return {
+        ok: false,
+        error: `Entry #${i + 1} must have type inflow or outflow.`,
+      };
+    }
+
+    const amount = parseAmount(payload.amount);
+    if (amount === null) {
+      return {
+        ok: false,
+        error: `Entry #${i + 1} must have a positive amount.`,
+      };
+    }
+
+    entries.push({
+      date: payload.date,
+      type,
+      title,
+      amount,
+    });
+  }
+
+  return { ok: true, data: { entries } };
 }
 
 function prismaErrorCode(error: unknown): string | undefined {

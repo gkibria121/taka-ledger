@@ -58,6 +58,14 @@ export function DownloadIcon({ className }: IconProps) {
   );
 }
 
+export function UploadIcon({ className }: IconProps) {
+  return (
+    <Svg className={className}>
+      <path d="M12 15V3M7 8l5-5 5 5M5 21h14" />
+    </Svg>
+  );
+}
+
 export function ChevronDownIcon({ className }: IconProps) {
   return (
     <Svg className={className}>
