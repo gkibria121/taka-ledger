@@ -19,14 +19,46 @@
 
 :root {
   color-scheme: light;
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 
 html {
-  scroll-padding-top: 1.5rem;
+  scroll-padding-top: calc(1.5rem + env(safe-area-inset-top, 0px));
+  scroll-padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
 }
 
 body {
   margin: 0;
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+:where(a, code) {
+  overflow-wrap: anywhere;
+}
+
+:where(button, select, input, [role="menuitem"]) {
+  min-block-size: var(--target-size);
+}
+
+:where(button, [role="menuitem"]) {
+  min-inline-size: var(--target-size);
 }
 
 dialog:modal {
@@ -40,8 +72,258 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
 }
 
+/* Container-driven responsive tables (stacked cards on narrow containers, semantic table on wide) */
+.responsive-table-region {
+  container-type: inline-size;
+  max-inline-size: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.responsive-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.responsive-table thead th {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+}
+
+.responsive-table tbody tr:not(:first-child) > :where(th, td) {
+  border-top: 1px solid #f1f5f9;
+}
+
+.responsive-table tfoot tr > :where(th, td) {
+  border-top: 1px solid #e2e8f0;
+}
+
+@container (inline-size < 42rem) {
+  .responsive-table--schedule,
+  .responsive-table--schedule tbody,
+  .responsive-table--schedule tfoot,
+  .responsive-table--schedule tr,
+  .responsive-table--schedule th,
+  .responsive-table--schedule td {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .responsive-table--schedule thead {
+    display: none;
+  }
+
+  .responsive-table--schedule tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    background-color: #f8fafc;
+  }
+
+  .responsive-table--schedule tbody tr {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    padding: 0.875rem 1rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+
+  .responsive-table--schedule tbody tr[data-summary="opening"] {
+    background-color: #f8fafc;
+    border-style: dashed;
+  }
+
+  .responsive-table--schedule tfoot {
+    display: block;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+  }
+
+  .responsive-table--schedule tfoot tr {
+    display: block;
+  }
+
+  .responsive-table--schedule :where(tbody, tfoot) :where(th, td) {
+    padding: 0.25rem 0;
+    text-align: left;
+    white-space: normal;
+    border-top: 0;
+  }
+
+  .responsive-table--schedule :where(tbody, tfoot) td:empty {
+    display: none;
+  }
+
+  .responsive-table--schedule tbody th[scope="row"] {
+    padding-block-start: 0;
+    padding-block-end: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+    margin-block-end: 0.375rem;
+  }
+
+  .responsive-table--schedule tbody td[data-col],
+  .responsive-table--schedule tfoot td[data-col] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .responsive-table--schedule td[data-col]::before {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .responsive-table--schedule td[data-col="date"]::before {
+    content: var(--label-date);
+  }
+
+  .responsive-table--schedule td[data-col="inflow"]::before {
+    content: var(--label-inflow);
+  }
+
+  .responsive-table--schedule td[data-col="outflow"]::before {
+    content: var(--label-outflow);
+  }
+
+  .responsive-table--schedule td[data-col="balance"]::before {
+    content: var(--label-balance);
+  }
+
+  .responsive-table--schedule td[data-col="actions"] {
+    display: flex;
+    justify-content: flex-end;
+    padding-block-start: 0.625rem;
+    margin-block-start: 0.5rem;
+    border-top: 1px solid #f1f5f9;
+  }
+
+  .responsive-table--schedule td[data-col="actions"]::before {
+    content: none;
+  }
+
+  .responsive-table--schedule tfoot th[scope="row"] {
+    padding-block-start: 0;
+    padding-block-end: 0.375rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #475569;
+  }
+}
+
+@container (inline-size < 34rem) {
+  .responsive-table--summary,
+  .responsive-table--summary tbody,
+  .responsive-table--summary tfoot,
+  .responsive-table--summary tr,
+  .responsive-table--summary th,
+  .responsive-table--summary td {
+    display: block;
+    min-inline-size: 0;
+  }
+
+  .responsive-table--summary thead {
+    display: none;
+  }
+
+  .responsive-table--summary tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.75rem;
+    background-color: #f8fafc;
+  }
+
+  .responsive-table--summary tbody tr {
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background-color: #ffffff;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04);
+  }
+
+  .responsive-table--summary tfoot {
+    display: block;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid #cbd5e1;
+    background-color: #f8fafc;
+  }
+
+  .responsive-table--summary :where(tbody, tfoot) :where(th, td) {
+    padding: 0.2rem 0;
+    text-align: left;
+    white-space: normal;
+    border-top: 0;
+  }
+
+  .responsive-table--summary :where(tbody, tfoot) td:empty {
+    display: none;
+  }
+
+  .responsive-table--summary tbody th[scope="row"] {
+    padding-block-start: 0;
+    padding-block-end: 0.375rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    color: #0f172a;
+    border-bottom: 1px solid #f1f5f9;
+    margin-block-end: 0.375rem;
+  }
+
+  .responsive-table--summary tbody td[data-col],
+  .responsive-table--summary tfoot td[data-col] {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .responsive-table--summary td[data-col]::before {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  .responsive-table--summary td[data-col="inflow"]::before {
+    content: var(--label-inflow);
+  }
+
+  .responsive-table--summary td[data-col="outflow"]::before {
+    content: var(--label-outflow);
+  }
+
+  .responsive-table--summary td[data-col="net"]::before {
+    content: var(--label-net);
+  }
+
+  .responsive-table--summary tfoot th[scope="row"] {
+    padding-block-start: 0;
+    padding-block-end: 0.375rem;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #475569;
+  }
+}
+
 @media print {
   body {
     background: #fff;
+  }
+
+  .responsive-table-region {
+    container-type: normal;
+    overflow: visible;
   }
 }

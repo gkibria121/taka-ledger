@@ -40,7 +40,7 @@ export function CashFlowApp() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:py-12">
+    <main className="mx-auto w-full max-w-5xl ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-8 lg:py-12">
       <AppHeader
         fromDate={fromDate}
         toDate={toDate}
@@ -88,7 +88,7 @@ export function CashFlowApp() {
         </div>
       ) : null}
 
-      <div className="mt-8 space-y-8">
+      <div className="mt-6 space-y-6 sm:mt-8 sm:space-y-8">
         <section aria-labelledby="summary-heading" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
             <SectionHeading id="summary-heading" title="Forecast summary" />
@@ -125,12 +125,12 @@ export function CashFlowApp() {
         />
 
         <section aria-labelledby="schedule-heading" className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
             <SectionHeading
               id="schedule-heading"
               title="Forecast schedule"
             />
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <ImportDialog
                 onImported={({ count, fileName }) =>
                   setImportNotice(

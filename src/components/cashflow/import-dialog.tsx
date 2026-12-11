@@ -196,9 +196,9 @@ export function ImportDialog({ onImported }: ImportDialogProps) {
         ref={dialogRef}
         aria-labelledby={titleId}
         {...({ closedby: "any" } as Record<string, string>)}
-        className="m-auto w-[min(calc(100vw-2rem),36rem)] max-h-[85dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl"
+        className="m-auto w-[min(calc(100dvw-1.5rem),36rem)] max-h-[88dvh] overflow-y-auto rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl"
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-200 px-5 py-4 sm:px-6">
+        <div className="sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h1 id={titleId} className="text-lg font-semibold text-brand-800">
               Import forecast entries
@@ -218,7 +218,7 @@ export function ImportDialog({ onImported }: ImportDialogProps) {
           </Button>
         </div>
 
-        <div className="space-y-4 px-5 py-5 sm:px-6">
+        <div className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">
           <label
             htmlFor={fileInputId}
             onDragOver={handleDragOver}
@@ -303,27 +303,33 @@ export function ImportDialog({ onImported }: ImportDialogProps) {
 
               {parsed.entries.length > 0 ? (
                 <>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div className="rounded-lg border border-slate-200 px-3 py-2">
+                  <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
+                    <div className="min-w-0 rounded-lg border border-slate-200 px-3 py-2">
                       <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                         Total inflows
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold tabular-nums text-emerald-700">
+                      <p className="mt-0.5 break-words text-sm font-semibold tabular-nums text-emerald-700">
                         {formatCurrency(totals.inflow)}
                       </p>
                     </div>
-                    <div className="rounded-lg border border-slate-200 px-3 py-2">
+                    <div className="min-w-0 rounded-lg border border-slate-200 px-3 py-2">
                       <p className="text-[11px] font-medium uppercase tracking-wide text-slate-500">
                         Total outflows
                       </p>
-                      <p className="mt-0.5 text-sm font-semibold tabular-nums text-red-700">
+                      <p className="mt-0.5 break-words text-sm font-semibold tabular-nums text-red-700">
                         {formatCurrency(totals.outflow)}
                       </p>
                     </div>
                   </div>
 
                   <div className="overflow-hidden rounded-lg border border-slate-200">
-                    <table className="w-full border-collapse text-left text-xs">
+                    <div
+                      tabIndex={0}
+                      role="region"
+                      aria-label="Import preview rows"
+                      className="overflow-x-auto"
+                    >
+                      <table className="w-full min-w-[26rem] border-collapse text-left text-xs">
                       <thead className="bg-slate-50 text-slate-500">
                         <tr>
                           <th className="px-3 py-2 font-medium">Date</th>
@@ -360,6 +366,7 @@ export function ImportDialog({ onImported }: ImportDialogProps) {
                         ))}
                       </tbody>
                     </table>
+                    </div>
                     {parsed.entries.length > PREVIEW_LIMIT ? (
                       <p className="border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-xs text-slate-500">
                         Showing first {PREVIEW_LIMIT} of {parsed.entries.length}{" "}
@@ -409,7 +416,7 @@ export function ImportDialog({ onImported }: ImportDialogProps) {
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5 sm:px-6">
+        <div className="sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:px-6 sm:py-3.5">
           <Button
             type="button"
             variant="secondary"

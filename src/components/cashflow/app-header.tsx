@@ -22,21 +22,24 @@ export function AppHeader({
   const errorId = "date-range-error";
 
   return (
-    <header className="flex flex-col gap-5 border-b-2 border-brand-700 pb-5 lg:flex-row lg:items-end lg:justify-between">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-brand-800 sm:text-3xl">
+    <header className="flex flex-col gap-4 border-b-2 border-brand-700 pb-5 sm:gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div className="min-w-0">
+        <h1 className="text-[clamp(1.5rem,1.25rem+1.25vw,1.875rem)] font-bold tracking-tight text-brand-800">
           Cash Flow Forecast
-        </h1> 
+        </h1>
+        <p className="mt-1 text-sm text-slate-500">
+          All amounts in Bangladeshi taka (BDT)
+        </p>
       </div>
 
       <search
         aria-label="Filter forecast by date range"
-        className="print:hidden"
+        className="w-full lg:w-auto print:hidden"
       >
         <fieldset className="flex flex-col gap-2 border-0 p-0">
           <legend className="sr-only">Filter by date range</legend>
-          <div className="flex flex-wrap items-end gap-2.5">
-            <div className="flex flex-col gap-1.5">
+          <div className="grid grid-cols-1 gap-2.5 min-[380px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-end">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <label
                 htmlFor="filter-from-date"
                 className="text-xs font-medium uppercase tracking-wide text-slate-500"
@@ -52,11 +55,11 @@ export function AppHeader({
                 aria-invalid={!rangeValid || undefined}
                 aria-describedby={!rangeValid ? errorId : undefined}
                 onChange={(event) => onFromDateChange(event.target.value)}
-                className="w-40 sm:w-44"
+                className="w-full sm:w-44"
               />
             </div>
 
-            <div className="flex flex-col gap-1.5">
+            <div className="flex min-w-0 flex-col gap-1.5">
               <label
                 htmlFor="filter-to-date"
                 className="text-xs font-medium uppercase tracking-wide text-slate-500"
@@ -72,7 +75,7 @@ export function AppHeader({
                 aria-invalid={!rangeValid || undefined}
                 aria-describedby={!rangeValid ? errorId : undefined}
                 onChange={(event) => onToDateChange(event.target.value)}
-                className="w-40 sm:w-44"
+                className="w-full sm:w-44"
               />
             </div>
 
@@ -81,7 +84,7 @@ export function AppHeader({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="mb-1"
+                className="justify-self-start min-[380px]:col-span-2 sm:mb-1 sm:col-span-1"
                 onClick={onClearDates}
               >
                 Show all

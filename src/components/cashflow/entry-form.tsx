@@ -28,7 +28,7 @@ function typeButtonClass(active: boolean, tone: EntryType): string {
       : "border-red-600 bg-red-600 text-white focus-visible:ring-red-600";
 
   return cn(
-    "rounded-lg border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
+    "min-h-11 rounded-lg border px-3 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
     active
       ? toneActive
       : "border-slate-300 bg-white text-slate-600 hover:bg-slate-50 focus-visible:ring-brand-600",
@@ -147,7 +147,7 @@ export function EntryForm({
       id="entry-form"
       aria-labelledby="entry-form-heading"
       className={cn(
-        "scroll-mt-6 rounded-xl border bg-white p-5 shadow-sm transition-colors sm:p-6 print:hidden",
+        "scroll-mt-6 rounded-xl border bg-white p-4 shadow-sm transition-colors sm:p-6 print:hidden",
         isEditing
           ? "border-brand-300 ring-1 ring-brand-100"
           : "border-slate-200",
@@ -222,7 +222,7 @@ export function EntryForm({
               <Button
                 variant="ghost"
                 size="sm"
-                className="px-0 text-brand-700 hover:bg-transparent"
+                className="-ml-2 px-2 text-brand-700 hover:bg-brand-50/70"
                 onClick={() => setExtraDates((current) => [...current, ""])}
               >
                 <PlusIcon className="h-3.5 w-3.5" />
@@ -289,7 +289,7 @@ export function EntryForm({
             Entry type
           </span>
           <div
-            className="mt-1.5 grid grid-cols-2 gap-2"
+            className="mt-1.5 grid grid-cols-1 gap-2 min-[360px]:grid-cols-2"
             role="group"
             aria-label="Entry type"
           >
@@ -312,10 +312,10 @@ export function EntryForm({
           </div>
         </div>
 
-        <div className="flex items-end gap-2 md:col-span-4">
+        <div className="flex flex-wrap items-end gap-2 md:col-span-4">
           <Button
             type="submit"
-            className="flex-1"
+            className="min-h-11 flex-1"
             disabled={isSaving}
           >
             {isSaving
@@ -327,6 +327,7 @@ export function EntryForm({
           {isEditing ? (
             <Button
               variant="secondary"
+              className="min-h-11"
               onClick={onFinished}
               disabled={isSaving}
             >

@@ -82,14 +82,14 @@ export function ExportMenu({ view }: ExportMenuProps) {
         <div
           role="menu"
           aria-label="Export forecast"
-          className="absolute right-0 top-full z-20 mt-2 w-48 overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
+          className="absolute right-0 top-full z-20 mt-2 w-48 max-w-[calc(100dvw-2rem)] overflow-hidden rounded-lg border border-slate-200 bg-white py-1 shadow-lg"
         >
           {FORMATS.map((format) => (
             <button
               key={format.value}
               type="button"
               role="menuitem"
-              className="block w-full px-4 py-2.5 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              className="flex min-h-10 w-full items-center px-4 py-2 text-left text-sm text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
               disabled={exportMutation.isPending}
               onClick={() => {
                 setOpen(false);
