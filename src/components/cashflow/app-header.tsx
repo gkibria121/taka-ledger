@@ -26,10 +26,7 @@ export function AppHeader({
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-brand-800 sm:text-3xl">
           Cash Flow Forecast
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          All amounts in Bangladeshi taka (BDT)
-        </p>
+        </h1> 
       </div>
 
       <search
